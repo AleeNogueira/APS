@@ -1,5 +1,6 @@
 package com.example.myapplication.data.repository
 
+import com.example.myapplication.data.model.HighwayCargoItem
 import com.example.myapplication.data.model.HighwayLine
 import com.example.myapplication.data.model.HighwaySectorItem
 import com.example.myapplication.data.model.TruckAppointment
@@ -66,6 +67,44 @@ class HighwayRepository(
         return try {
             apiClient.deleteTruckAppointment(id)
             getAppointments()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // --- CATÁLOGO DE CARGAS RODOVIÁRIAS (RF021) ---
+
+    suspend fun getHighwayCargos(): Result<List<HighwayCargoItem>> {
+        return try {
+            val list = apiClient.fetchHighwayCargos()
+            Result.success(list)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun addHighwayCargo(item: HighwayCargoItem): Result<Unit> {
+        return try {
+            apiClient.addHighwayCargo(item)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateHighwayCargo(item: HighwayCargoItem): Result<Unit> {
+        return try {
+            apiClient.updateHighwayCargo(item)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteHighwayCargo(cargoCode: String): Result<Unit> {
+        return try {
+            apiClient.deleteHighwayCargo(cargoCode)
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)

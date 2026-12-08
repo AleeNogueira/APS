@@ -1,6 +1,7 @@
 package com.example.myapplication.data.remote
 
 import com.example.myapplication.data.model.CargoCategory
+import com.example.myapplication.data.model.HighwayCargoItem
 import com.example.myapplication.data.model.HighwayLine
 import com.example.myapplication.data.model.HighwaySectorItem
 import com.example.myapplication.data.model.LocomotiveItem
@@ -125,7 +126,21 @@ object BackendApiClient {
         )
     )
 
-    // 12. Cronograma Diário de Trens (/api/rail/pera/state)
+    // 12. Catálogo de Cargas Rodoviárias (/api/highway/cargos - RF021 / RN018)
+    private val mockHighwayCargosDatabase: MutableList<HighwayCargoItem> = Collections.synchronizedList(
+        mutableListOf(
+            HighwayCargoItem("CRG-ROD-01", "Soja em Grãos (Exportação)", "Tombador Hidráulico", 12, isReturnCargo = false),
+            HighwayCargoItem("CRG-ROD-02", "Milho (Exportação em Granel)", "Moega Rodoviária Subterrânea", 10, isReturnCargo = false),
+            HighwayCargoItem("CRG-ROD-03", "Fertilizante KCl (Importação)", "Carregamento por Moega / Caçamba", 8, isReturnCargo = true),
+            HighwayCargoItem("CRG-ROD-04", "Contêiner Dry 40ft (TECON)", "Reach Stacker / Portêiner", 6, isReturnCargo = false),
+            HighwayCargoItem("CRG-ROD-05", "Contêiner Reefer 40ft (Refrigerado)", "Reach Stacker + Tomada Reefer", 6, isReturnCargo = false),
+            HighwayCargoItem("CRG-ROD-06", "Açúcar VHP Ensacado", "Empilhadeira / Esteira Rolante", 14, isReturnCargo = false),
+            HighwayCargoItem("CRG-ROD-07", "Celulose em Fardos", "Carregamento Lateral Sider", 8, isReturnCargo = true),
+            HighwayCargoItem("CRG-ROD-08", "Sucos Cítricos (FCOJ - Granel)", "Braço de Carregamento Inox", 10, isReturnCargo = true)
+        )
+    )
+
+    // 13. Cronograma Diário de Trens (/api/rail/pera/state)
     private val mockDailyTrains: List<TrainScheduleItem> = listOf(
         TrainScheduleItem(1L, "RUMO-GO-0403", "Milho Exportação", "08:00", "12:00", 8, 12, 140, 14200.0, "Eixo 2: Rumo Mairinque", "Moega Subterrânea T39", isFullTrain = true),
         TrainScheduleItem(2L, "MRS-SP-1102", "Açúcar VHP", "04:00", "07:30", 4, 7, 120, 12000.0, "Eixo 1: MRS Cremalheira", "Moega Subterrânea T12", isFullTrain = true),
@@ -694,6 +709,47 @@ object BackendApiClient {
             val removed = mockTruckAppointmentsDatabase.removeIf { it.id == id }
             if (!removed) {
                 throw NoSuchElementException("Agendamento com ID $id não encontrado.")
+            }
+            true
+        }
+    }
+
+    // --- ENDPOINTS /api/highway/cargos (RF021 / RN018) ---
+
+    suspend fun fetchHighwayCargos(): List<HighwayCargoItem> = withContext(Dispatchers.IO) {
+        delay(150)
+        synchronized(mockHighwayCargosDatabase) { mockHighwayCargosDatabase.toList() }
+    }
+
+    suspend fun addHighwayCargo(item: HighwayCargoItem): Boolean = withContext(Dispatchers.IO) {
+        delay(200)
+        synchronized(mockHighwayCargosDatabase) {
+            if (mockHighwayCargosDatabase.any { it.cargoCode.equals(item.cargoCode, ignoreCase = true) }) {
+                throw IllegalArgumentException("Já existe uma carga cadastrada com o código ${item.cargoCode}.")
+            }
+            mockHighwayCargosDatabase.add(0, item)
+            true
+        }
+    }
+
+    suspend fun updateHighwayCargo(item: HighwayCargoItem): Boolean = withContext(Dispatchers.IO) {
+        delay(200)
+        synchronized(mockHighwayCargosDatabase) {
+            val idx = mockHighwayCargosDatabase.indexOfFirst { it.cargoCode.equals(item.cargoCode, ignoreCase = true) }
+            if (idx == -1) {
+                throw NoSuchElementException("Carga com código ${item.cargoCode} não encontrada.")
+            }
+            mockHighwayCargosDatabase[idx] = item
+            true
+        }
+    }
+
+    suspend fun deleteHighwayCargo(cargoCode: String): Boolean = withContext(Dispatchers.IO) {
+        delay(150)
+        synchronized(mockHighwayCargosDatabase) {
+            val removed = mockHighwayCargosDatabase.removeIf { it.cargoCode.equals(cargoCode, ignoreCase = true) }
+            if (!removed) {
+                throw NoSuchElementException("Carga com código $cargoCode não encontrada.")
             }
             true
         }
