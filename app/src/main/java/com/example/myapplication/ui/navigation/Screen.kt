@@ -38,8 +38,8 @@ sealed class Screen(
     object Settings : Screen("settings", "Configurações & Conexão Backend", "Porto de Santos • SISTEMA", "SISTEMA")
 
     companion object {
-        val portScreens = listOf(Lineup, PortBerths, PortCargos, PortShips, PortTides, PortArrivals)
-        val railScreens = listOf(RailPera, RailBranches, RailAxes, RailLocomotives, RailWagons, RailAllocation, RailArrivals)
-        val highwayScreens = listOf(HighwayGantt, HighwayDocks, HighwaySectors, HighwayTrucks, HighwayCargos, HighwayAppointments)
+        val portScreens: List<Screen> get() = listOf(Lineup, PortBerths, PortCargos, PortShips, PortTides, PortArrivals)
+        val railScreens: List<Screen> get() = listOf(RailPera, RailBranches, RailAxes, RailLocomotives, RailWagons, RailAllocation, RailArrivals)
+        val highwayScreens: List<Screen> get() = listOf(HighwayGantt, HighwayDocks, HighwaySectors, HighwayTrucks, HighwayCargos, HighwayAppointments)
     }
 }

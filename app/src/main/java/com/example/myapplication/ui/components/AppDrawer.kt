@@ -112,7 +112,7 @@ fun AppDrawerContent(
             Screen.portScreens.forEach { screen ->
                 DrawerItemRow(
                     screen = screen,
-                    isSelected = currentScreen.route == screen.route,
+                    isSelected = currentScreen?.route == screen?.route,
                     onClick = { onScreenSelected(screen) }
                 )
             }
@@ -126,7 +126,7 @@ fun AppDrawerContent(
             Screen.railScreens.forEach { screen ->
                 DrawerItemRow(
                     screen = screen,
-                    isSelected = currentScreen.route == screen.route,
+                    isSelected = currentScreen?.route == screen?.route,
                     onClick = { onScreenSelected(screen) }
                 )
             }
@@ -140,7 +140,7 @@ fun AppDrawerContent(
             Screen.highwayScreens.forEach { screen ->
                 DrawerItemRow(
                     screen = screen,
-                    isSelected = currentScreen.route == screen.route,
+                    isSelected = currentScreen?.route == screen?.route,
                     onClick = { onScreenSelected(screen) }
                 )
             }
